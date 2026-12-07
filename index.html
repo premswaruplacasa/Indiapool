@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="IndiaPool" />
+  <meta name="theme-color" content="#0B0F17" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>IndiaPool — 10-Sec Trip Expense Pool & Splitter</title>
+  <style>
+    :root {
+      --bg: #0B0F17;
+      --surface: #111827;
+      --surface-2: #1A2234;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #F9FAFB;
+      --muted: #9CA3AF;
+      --emerald: #10B981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --amber: #F59E0B;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --blue: #38BDF8;
+      --blue-dim: rgba(56, 189, 248, 0.14);
+      --rose: #F43F5E;
+      --rose-dim: rgba(244, 63, 94, 0.14);
+      --safe-top: env(safe-area-inset-top, 12px);
+      --safe-bottom: env(safe-area-inset-bottom, 12px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: #06090F;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+    .shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    header {
+      padding: calc(var(--safe-top) + 12px) 16px 12px;
+      background: rgba(11, 15, 23, 0.94);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
+    .brand-icon {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--emerald-dim); border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--emerald); display: grid; place-items: center; font-weight: 800; font-size: 15px;
+    }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .pill {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      border-radius: 999px; padding: 6px 10px; font-size: 11px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .pill.accent {
+      background: var(--emerald-dim); border-color: rgba(16, 185, 129, 0.35); color: var(--emerald);
+    }
+    main {
+      flex: 1;
+      padding: 16px 16px calc(92px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+    }
+    .card.quick-card {
+      border-color: rgba(16, 185, 129, 0.28);
+      background: linear-gradient(180deg, rgba(16,185,129,0.06) 0%, var(--surface) 42%);
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .kicker { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .hero { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; margin: 2px 0 4px; }
+    .sub-emerald { font-size: 13px; color: var(--emerald); font-weight: 600; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tile { background: var(--surface-2); border-radius: 12px; padding: 12px; }
+    input, select, textarea {
+      width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 12px; padding: 11px 12px; font-size: 14px; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: rgba(16, 185, 129, 0.55); }
+    textarea { min-height: 100px; resize: vertical; line-height: 1.45; }
+    .amt-wrap { display: flex; gap: 6px; align-items: center; }
+    .curr-btn {
+      background: var(--bg); border: 1px solid var(--border); color: var(--emerald);
+      border-radius: 12px; padding: 11px 10px; font-size: 13px; font-weight: 800;
+      cursor: pointer; min-width: 52px; text-align: center;
+    }
+    .btn {
+      border: none; border-radius: 12px; padding: 11px 14px; font-size: 13px;
+      font-weight: 700; cursor: pointer; text-align: center; display: inline-block; text-decoration: none;
+    }
+    .btn-sm { padding: 7px 10px; font-size: 11px; border-radius: 9px; }
+    .btn-primary { width: 100%; background: var(--emerald); color: #052E16; }
+    .btn-upi { background: var(--emerald); color: #052E16; }
+    .btn-sec { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost { background: transparent; color: var(--rose); padding: 4px 6px; font-size: 12px; font-weight: 600; border: none; cursor: pointer; }
+    .btn-ghost.edit { color: var(--emerald); }
+    .row-actions { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .split-chip {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.12s ease;
+    }
+    .split-chip.selected {
+      background: var(--emerald-dim); border-color: rgba(16, 185, 129, 0.45); color: var(--emerald);
+    }
+    .split-chip.amber.selected {
+      background: var(--amber-dim); border-color: rgba(245, 158, 11, 0.45); color: var(--amber);
+    }
+    .split-chip.sm { padding: 5px 9px; font-size: 11px; }
+    .chip-del {
+      background: var(--rose-dim); color: var(--rose); border: none;
+      width: 18px; height: 18px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      line-height: 1; display: inline-grid; place-items: center; cursor: pointer; padding: 0;
+    }
+    .seg-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 3px; gap: 4px;
+    }
+    .seg-bar.two { grid-template-columns: 1fr 1fr; }
+    .seg-btn {
+      background: transparent; border: none; color: var(--muted);
+      font-size: 12px; font-weight: 700; padding: 7px 6px; border-radius: 7px; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--emerald-dim); color: var(--emerald); }
+    .split-box {
+      background: rgba(26, 34, 52, 0.65); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .split-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+    .link-btn { background: none; border: none; color: var(--emerald); font-size: 11px; font-weight: 700; cursor: pointer; padding: 0 4px; }
+    .custom-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 6px 0; border-bottom: 1px solid var(--border);
+    }
+    .custom-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .custom-name { font-size: 13px; font-weight: 600; flex: 1; }
+    .custom-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .custom-input-wrap { display: flex; align-items: center; gap: 6px; width: 124px; }
+    .custom-input-wrap input { padding: 8px 10px; font-size: 13px; text-align: right; }
+    .unit-tag { font-size: 12px; font-weight: 700; color: var(--muted); width: 16px; text-align: center; }
+    .edit-banner {
+      background: var(--amber-dim); border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #FDE68A; border-radius: 12px; padding: 8px 12px; font-size: 12px; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .sync-banner {
+      background: var(--blue-dim); border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #E0F2FE; border-radius: 16px; padding: 14px; font-size: 12px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .row {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .row:last-child { border-bottom: none; padding-bottom: 0; }
+    .settle-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .member-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+    }
+    .upi-tag {
+      font-size: 11px; color: var(--muted); background: var(--bg);
+      border: 1px solid var(--border); border-radius: 999px; padding: 4px 8px; cursor: pointer;
+    }
+    .upi-tag.set { color: var(--emerald); border-color: rgba(16, 185, 129, 0.35); }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; background: var(--emerald-dim); color: var(--emerald);
+    }
+    .badge.oop { background: var(--amber-dim); color: var(--amber); }
+    .badge.settled { background: var(--blue-dim); color: var(--blue); }
+    /* Balances Bar Chart */
+    .bal-item { display: flex; flex-direction: column; gap: 5px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .bal-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .bal-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
+    .bal-track {
+      height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden;
+      display: grid; grid-template-columns: 1fr 1fr; position: relative;
+    }
+    .bal-track::after {
+      content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,0.2);
+    }
+    .bal-neg-wrap { display: flex; justify-content: flex-end; }
+    .bal-pos-wrap { display: flex; justify-content: flex-start; }
+    .bal-bar-neg { height: 100%; background: var(--rose); border-radius: 999px 0 0 999px; }
+    .bal-bar-pos { height: 100%; background: var(--emerald); border-radius: 0 999px 999px 0; }
+    .math-hint { font-size: 11px; color: var(--emerald); font-weight: 600; min-height: 15px; }
+    .toast {
+      position: fixed; top: calc(var(--safe-top) + 64px); left: 50%; transform: translateX(-50%);
+      background: #064E3B; border: 1px solid var(--emerald); color: #ECFDF5;
+      padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      z-index: 50; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+      max-width: 90%; text-align: center;
+    }
+    .toast.show { opacity: 1; }
+    nav {
+      position: fixed; bottom: 0; width: 100%; max-width: 440px;
+      background: rgba(17, 24, 39, 0.94); backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px calc(8px + var(--safe-bottom));
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; z-index: 30;
+    }
+    .tab-btn {
+      background: transparent; border: none; color: var(--muted); font-size: 12px; font-weight: 600;
+      padding: 8px 4px; border-radius: 12px; cursor: pointer;
+    }
+    .tab-btn.active { color: var(--emerald); background: var(--emerald-dim); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">₹</div>
+        <span>IndiaPool</span>
+      </div>
+      <div class="header-actions">
+        <button class="pill" id="meBtn" onclick="cycleMe()" title="Tap to set who you are for instant entry">Me: <span id="meDisp">Prem</span></button>
+        <button class="pill accent" onclick="copySyncLink()" title="Copy shareable sync link">Share</button>
+        <button class="pill" id="rateBtn" title="Tap to edit INR/AED rate">₹<span id="rateDisp">22.8</span></button>
+      </div>
+    </header>
+
+    <div id="toast" class="toast"></div>
+
+    <main>
+      <!-- INCOMING SHARED LINK BANNER (Supports Smart Merge or Replace) -->
+      <div id="incomingSyncBanner" class="sync-banner hidden">
+        <div style="font-weight:700;font-size:13px;">Shared Trip Update Received</div>
+        <div id="incomingSyncMeta" style="opacity:0.9;"></div>
+        <div class="grid-3">
+          <button class="btn btn-sm btn-upi" onclick="applyIncomingSync('MERGE')">Smart Merge</button>
+          <button class="btn btn-sm btn-sec" onclick="applyIncomingSync('REPLACE')">Replace All</button>
+          <button class="btn btn-sm btn-sec" onclick="dismissIncomingSync()">Ignore</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: POOL + 10-SECOND QUICK ADD -->
+      <section id="view-pool" class="view" style="display:flex;flex-direction:column;gap:16px;">
+
+        <!-- 10-SECOND QUICK ADD CARD -->
+        <div class="card quick-card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card-head" style="margin-bottom:0;">
+            <span class="kicker" style="color:var(--emerald);">10-Sec Quick Add</span>
+            <button type="button" class="link-btn" onclick="openAdvancedAdd()">Custom Split ▾</button>
+          </div>
+
+          <div class="amt-wrap">
+            <button type="button" class="curr-btn" id="qCurrBtn" onclick="toggleQuickCurr()">₹</button>
+            <input id="qAmt" type="text" inputmode="decimal" placeholder="Amount (e.g. 650 or 450+120)" oninput="updateQuickPreview()" onkeydown="if(event.key==='Enter') quickSave()" style="flex:1.15;" />
+            <input id="qDesc" placeholder="What for?" onkeydown="if(event.key==='Enter') quickSave()" style="flex:1;" />
+          </div>
+
+          <div class="chips">
+            <button type="button" class="split-chip sm" onclick="applyPreset('Food & Dining','Lunch/Dinner')">🍽️ Food</button>
+            <button type="button" class="split-chip sm" onclick="applyPreset('Transit & Cabs','Cab / Auto')">🚕 Cab</button>
+            <button type="button" class="split-chip sm" onclick="applyPreset('Food & Dining','Chai & Snacks')">☕ Chai</button>
+            <button type="button" class="split-chip sm" onclick="applyPreset('Stay & Hotels','Hotel / Stay')">🏨 Stay</button>
+            <button type="button" class="split-chip sm" onclick="applyPreset('Tickets & Shopping','Tickets')">🎟️ Entry</button>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <div class="seg-bar two" style="flex:1;min-width:140px;">
+              <button type="button" class="seg-btn active" id="qModePool" onclick="setQuickMode('POOL')">Pool Cash</button>
+              <button type="button" class="seg-btn" id="qModeOop" onclick="setQuickMode('OOP')">Split All</button>
+            </div>
+            <div class="chips">
+              <button type="button" class="split-chip amber sm" id="qAdj5" onclick="toggleQuickAdj(5)">+5% GST</button>
+              <button type="button" class="split-chip amber sm" id="qAdj10" onclick="toggleQuickAdj(10)">+10% Tip</button>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div class="math-hint" id="qPreview">Paid by Prem • Tap + Add</div>
+            <button type="button" class="btn btn-upi" style="padding:10px 18px;white-space:nowrap;" onclick="quickSave()">+ Add</button>
+          </div>
+        </div>
+
+        <!-- COMMON POOL HERO CARD -->
+        <div class="card">
+          <div class="card-head">
+            <span class="kicker">Common Pool Balance</span>
+            <span class="badge">Shared Cash</span>
+          </div>
+          <div class="hero" id="kittyInr">₹0</div>
+          <div class="sub-emerald" id="kittyAed">≈ 0.00 AED</div>
+
+          <div class="grid-2" style="margin-top:14px;">
+            <div class="tile">
+              <div class="kicker">Total Pooled</div>
+              <div style="font-weight:700;font-size:15px;margin-top:4px;" id="pooledInr">₹0</div>
+            </div>
+            <div class="tile">
+              <div class="kicker">Total Trip Spend</div>
+              <div style="font-weight:700;font-size:15px;margin-top:4px;" id="spentInr">₹0</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:12px;">
+            <button class="btn btn-sec" onclick="topUpKitty()">+ Top Up Pool</button>
+            <button class="btn btn-sec" onclick="shareToWhatsApp()">WhatsApp Summary</button>
+          </div>
+        </div>
+
+        <!-- EXPENSE LEDGER -->
+        <div class="card">
+          <div class="card-head">
+            <span class="kicker">Expense Ledger</span>
+            <span class="kicker" id="txCount">0 items</span>
+          </div>
+          <div id="expenseList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ADVANCED ADD / EDIT EXPENSE -->
+      <section id="view-add" class="view hidden" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card-head" style="margin-bottom:0;">
+            <span class="kicker" id="formTitle">Custom Expense & Split</span>
+            <button type="button" id="cancelEditTopBtn" class="link-btn hidden" style="color:var(--rose);" onclick="cancelEdit()">Cancel Edit</button>
+          </div>
+
+          <div id="editBanner" class="edit-banner hidden">
+            <span>Editing saved expense</span>
+            <span style="font-size:11px;opacity:0.85;">Recalculates balances live</span>
+          </div>
+
+          <input id="expDesc" placeholder="Description (e.g., Dinner at Bukhara, Cab)" />
+
+          <div class="amt-wrap">
+            <button type="button" class="curr-btn" id="expCurrBtn" onclick="toggleExpCurr()">₹</button>
+            <input id="expAmt" type="text" inputmode="decimal" placeholder="Amount or math (e.g. 1200+150)" oninput="updateSplitPreview()" />
+          </div>
+
+          <!-- TAX / TIP / DISCOUNT ADJUSTMENTS -->
+          <div class="split-box" style="padding:10px 12px;gap:8px;">
+            <div class="split-meta">
+              <span class="kicker">Adjustments (Tax / Tip / Discount)</span>
+              <span id="expFinalAmtTag" style="color:var(--emerald);font-weight:700;">Final: ₹0</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="split-chip amber sm" id="fAdj5" onclick="toggleFormPct(5)">+5% GST</button>
+              <button type="button" class="split-chip amber sm" id="fAdj10" onclick="toggleFormPct(10)">+10% Tip</button>
+              <button type="button" class="split-chip amber sm" id="fAdj18" onclick="toggleFormPct(18)">+18% Tax</button>
+              <input id="expAdjFlat" type="number" step="1" placeholder="+/- ₹ flat" oninput="updateSplitPreview()" style="width:104px;padding:6px 8px;font-size:12px;" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <select id="expMode" onchange="toggleSplitPicker()">
+              <option value="POOL">From Common Pool</option>
+              <option value="OOP">Out-of-Pocket Split</option>
+            </select>
+            <select id="expPayer"></select>
+          </div>
+
+          <select id="expCat">
+            <option value="Food & Dining">Food & Dining</option>
+            <option value="Transit & Cabs">Transit & Cabs</option>
+            <option value="Stay & Hotels">Stay & Hotels</option>
+            <option value="Tickets & Shopping">Tickets & Shopping</option>
+          </select>
+
+          <!-- CUSTOM SPLIT SELECTOR -->
+          <div id="splitPickerWrap" class="split-box hidden">
+            <div class="seg-bar">
+              <button type="button" class="seg-btn active" data-split="EQUAL" onclick="setSplitType('EQUAL')">Equal</button>
+              <button type="button" class="seg-btn" data-split="EXACT" onclick="setSplitType('EXACT')">Exact (₹)</button>
+              <button type="button" class="seg-btn" data-split="PERCENT" onclick="setSplitType('PERCENT')">Percent (%)</button>
+            </div>
+
+            <div id="splitEqualArea" style="display:flex;flex-direction:column;gap:10px;">
+              <div class="split-meta">
+                <span class="kicker">Split Among</span>
+                <div>
+                  <button type="button" class="link-btn" onclick="selectAllSplit(true)">All</button>
+                  <span style="color:var(--border);">|</span>
+                  <button type="button" class="link-btn" onclick="selectAllSplit(false)">Clear</button>
+                </div>
+              </div>
+              <div id="splitChips" class="chips"></div>
+            </div>
+
+            <div id="splitCustomArea" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+              <div class="split-meta">
+                <span class="kicker" id="customHeaderLabel">Exact Amounts (₹)</span>
+                <div>
+                  <button type="button" class="link-btn" onclick="autoDistributeCustom()">Split Evenly</button>
+                  <span style="color:var(--border);">|</span>
+                  <button type="button" class="link-btn" onclick="clearCustomInputs()">Zero All</button>
+                </div>
+              </div>
+              <div id="customSplitRows"></div>
+            </div>
+
+            <div id="splitPreview" style="font-size:12px;color:var(--emerald);font-weight:600;"></div>
+          </div>
+
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="cancelEditBtn" class="btn btn-sec hidden" style="flex:1;" onclick="cancelEdit()">Cancel</button>
+            <button type="button" id="saveExpBtn" class="btn btn-primary" style="flex:2;" onclick="saveManualExpense()">Save Expense</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: WHATSAPP SCANNER -->
+      <section id="view-scan" class="view hidden" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card-head" style="margin-bottom:0;">
+            <span class="kicker">WhatsApp & UPI Bill Detector</span>
+            <span class="badge">Offline Parser</span>
+          </div>
+          <textarea id="waInput" placeholder="Paste WhatsApp messages or bank/UPI debit SMS here...&#10;Example:&#10;Arjun: Paid ₹1,850 for dinner&#10;Rohan: Uber from airport Rs 640 from pool"></textarea>
+          <div class="grid-2">
+            <label class="btn btn-sec">
+              Load .txt Export
+              <input type="file" accept=".txt" style="display:none;" onchange="loadTxtFile(event)" />
+            </label>
+            <button class="btn btn-primary" onclick="scanMessages()">Detect Bills</button>
+          </div>
+        </div>
+
+        <div id="queueCard" class="card hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card-head" style="margin-bottom:0;">
+            <span class="kicker">Detected Bills</span>
+            <button class="pill accent" onclick="approveAll()">Approve All</button>
+          </div>
+          <div id="queueList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: BALANCES, SETTLE, POOL BREAKDOWN & SYNC -->
+      <section id="view-settle" class="view hidden" style="display:flex;flex-direction:column;gap:16px;">
+
+        <!-- TRICOUNT-STYLE NET BALANCES BAR CHART -->
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card-head" style="margin-bottom:0;">
+            <span class="kicker">Net Balances & Trip Cost</span>
+            <span class="badge">Auto-Calculated</span>
+          </div>
+          <div id="balanceChart"></div>
+        </div>
+
+        <!-- SIMPLIFIED SETTLEMENTS (1-TAP UPI) -->
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card-head" style="margin-bottom:0;">
+            <span class="kicker">Simplified Settlements</span>
+            <span class="badge">1-Tap UPI</span>
+          </div>
+          <div id="settleList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <!-- COMMON POOL KITTY CONTRIBUTION & REFUND BREAKDOWN -->
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card-head" style="margin-bottom:0;">
+            <span class="kicker">Common Pool Kitty Share</span>
+            <button type="button" class="link-btn" onclick="topUpKitty()">+ Add Deposit</button>
+          </div>
+          <div id="kittyBreakdown"></div>
+        </div>
+
+        <!-- TRAVELERS & UPI IDs -->
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card-head" style="margin-bottom:0;">
+            <span class="kicker">Travelers & UPI IDs</span>
+            <span class="kicker" id="memberCount">0 people</span>
+          </div>
+          <div id="memberList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <input id="newMember" placeholder="Add traveler name..." onkeydown="if(event.key==='Enter') addMember()" />
+            <button class="btn btn-sec" onclick="addMember()">Add</button>
+          </div>
+        </div>
+
+        <!-- SHARE & SYNC WITH FRIENDS -->
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card-head" style="margin-bottom:0;">
+            <span class="kicker">Share & Sync with Friends</span>
+            <span class="badge settled">Smart Merge</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.45;">
+            Everything—expenses, tax/tip adjustments, pool deposits, UPI IDs, and custom splits—is packed into one link. Friends can tap <strong>Smart Merge</strong> so nobody loses entries.
+          </div>
+          <div class="grid-2">
+            <button class="btn btn-upi" onclick="copySyncLink()">Copy Sync Link</button>
+            <button class="btn btn-sec" onclick="shareToWhatsApp()">Send via WhatsApp</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input id="syncCodeInput" placeholder="Paste #sync=... link or code here" />
+            <button class="btn btn-sec" onclick="importSyncFromInput()">Merge</button>
+          </div>
+          <div class="grid-2" style="margin-top:2px;">
+            <button class="btn btn-sec" onclick="exportBackup()">Download JSON</button>
+            <label class="btn btn-sec">
+              Import JSON
+              <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav>
+      <button class="tab-btn active" data-tab="pool" onclick="openTab('pool', this)">Pool</button>
+      <button class="tab-btn" data-tab="add" onclick="openTab('add', this)">+ Custom</button>
+      <button class="tab-btn" data-tab="scan" onclick="openTab('scan', this)">WA Scan</button>
+      <button class="tab-btn" data-tab="settle" onclick="openTab('settle', this)">Settle</button>
+    </nav>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+    const KEY = 'indiapool_clean_v1';
+    const ME_KEY = 'indiapool_me_v1';
+
+    let data = JSON.parse(localStorage.getItem(KEY) || 'null') || {
+      rate: 22.80,
+      members: ['Prem', 'Arjun', 'Rohan', 'Karthik'],
+      upiIds: {},
+      deposits: [{ id: 1, member: 'Common Pool', amount: 20000 }],
+      expenses: [
+        { id: 101, desc: 'Airport Prepaid Taxi', amount: 1450, mode: 'POOL', payer: 'Prem', cat: 'Transit & Cabs' }
+      ]
+    };
+    if (!data.upiIds) data.upiIds = {};
+    if (!Array.isArray(data.deposits)) data.deposits = [];
+
+    let currentMe = localStorage.getItem(ME_KEY) || data.members[0] || 'Prem';
+    if (!data.members.includes(currentMe) && data.members.length) currentMe = data.members[0];
+
+    // Quick-Add State (<10 sec flow)
+    let qMode = 'POOL';
+    let qCurr = 'INR';
+    let qCat = 'Food & Dining';
+    let qAdjPct = 0;
+
+    // Advanced Form State
+    let editingId = null;
+    let expCurr = 'INR';
+    let formAdjPct = 0;
+    let splitType = 'EQUAL';
+    let selectedSplit = [...data.members];
+    let customValues = {};
+    let queue = [];
+    let pendingIncomingData = null;
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function persist() {
+      try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+      render();
+    }
+
+    /* ---------- SAFE INLINE MATH EVALUATOR (e.g. 450+120, 1800/2, 950*1.05) ---------- */
+    function evalMath(str) {
+      const clean = String(str || '').replace(/,/g, '').replace(/\s+/g, '');
+      if (!clean) return 0;
+      if (!/^[0-9+\-*/().]+$/.test(clean)) return NaN;
+      try {
+        const res = Function('"use strict";return (' + clean + ')')();
+        return (typeof res === 'number' && isFinite(res) && res >= 0) ? res : NaN;
+      } catch (e) {
+        return NaN;
+      }
+    }
+
+    function openTab(id, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.add('hidden'));
+      document.getElementById('view-' + id).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (id === 'add') toggleSplitPicker();
+    }
+
+    function cycleMe() {
+      if (!data.members.length) return;
+      const idx = data.members.indexOf(currentMe);
+      currentMe = data.members[(idx + 1) % data.members.length];
+      try { localStorage.setItem(ME_KEY, currentMe); } catch (e) {}
+      render();
+      toast('Default payer set to ' + currentMe);
+    }
+
+    document.getElementById('rateBtn').onclick = () => {
+      const v = parseFloat(prompt('Set exchange rate (1 AED in ₹ INR):', data.rate));
+      if (v && v > 0) { data.rate = v; persist(); toast('Rate updated to ₹' + v); }
+    };
+
+    /* ---------- 10-SECOND QUICK ADD ---------- */
+    function toggleQuickCurr() {
+      qCurr = qCurr === 'INR' ? 'AED' : 'INR';
+      document.getElementById('qCurrBtn').textContent = qCurr === 'INR' ? '₹' : 'AED';
+      updateQuickPreview();
+    }
+
+    function applyPreset(cat, label) {
+      qCat = cat;
+      const descEl = document.getElementById('qDesc');
+      if (!descEl.value.trim()) descEl.value = label;
+      updateQuickPreview();
+      document.getElementById('qAmt').focus();
+    }
+
+    function setQuickMode(mode) {
+      qMode = mode;
+      document.getElementById('qModePool').classList.toggle('active', mode === 'POOL');
+      document.getElementById('qModeOop').classList.toggle('active', mode === 'OOP');
+      updateQuickPreview();
+    }
+
+    function toggleQuickAdj(pct) {
+      qAdjPct = qAdjPct === pct ? 0 : pct;
+      document.getElementById('qAdj5').classList.toggle('selected', qAdjPct === 5);
+      document.getElementById('qAdj10').classList.toggle('selected', qAdjPct === 10);
+      updateQuickPreview();
+    }
+
+    function computeQuickAmountInr() {
+      const base = evalMath(document.getElementById('qAmt').value);
+      if (isNaN(base) || base <= 0) return 0;
+      const inrBase = qCurr === 'AED' ? base * data.rate : base;
+      return +(inrBase * (1 + qAdjPct / 100)).toFixed(2);
+    }
+
+    function updateQuickPreview() {
+      const totalInr = computeQuickAmountInr();
+      const el = document.getElementById('qPreview');
+      if (!totalInr) {
+        el.textContent = `Paid by ${currentMe} • ${qMode === 'POOL' ? 'Pool Cash' : 'Split Equally'}`;
+        return;
+      }
+      const adjTxt = qAdjPct ? ` (+${qAdjPct}%)` : '';
+      const perPerson = qMode === 'OOP' && data.members.length ? ` • ₹${Math.round(totalInr / data.members.length)}/ea` : '';
+      el.textContent = `₹${Math.round(totalInr).toLocaleString()}${adjTxt} (${(totalInr / data.rate).toFixed(1)} AED)${perPerson}`;
+    }
+
+    function quickSave() {
+      const totalInr = computeQuickAmountInr();
+      if (!totalInr) return toast('Enter a valid amount (e.g. 650 or 450+120)');
+      const rawDesc = document.getElementById('qDesc').value.trim();
+      const desc = rawDesc || qCat.split(' ')[0] + ' Expense';
+
+      const entry = {
+        id: Date.now(),
+        desc,
+        amount: Math.round(totalInr * 100) / 100,
+        mode: qMode,
+        payer: currentMe,
+        cat: qCat
+      };
+      if (qAdjPct) entry.adjNote = `+${qAdjPct}%`;
+      if (qMode === 'OOP') {
+        entry.splitType = 'EQUAL';
+        entry.splitAmong = [...data.members];
+      }
+
+      data.expenses.unshift(entry);
+      document.getElementById('qAmt').value = '';
+      document.getElementById('qDesc').value = '';
+      qAdjPct = 0;
+      document.getElementById('qAdj5').classList.remove('selected');
+      document.getElementById('qAdj10').classList.remove('selected');
+      persist();
+      toast(`Added ₹${entry.amount.toLocaleString()} (${qMode === 'POOL' ? 'Pool' : 'Split'})`);
+    }
+
+    function openAdvancedAdd() {
+      const qAmtVal = document.getElementById('qAmt').value.trim();
+      const qDescVal = document.getElementById('qDesc').value.trim();
+      resetExpenseForm();
+      if (qDescVal) document.getElementById('expDesc').value = qDescVal;
+      if (qAmtVal) document.getElementById('expAmt').value = qAmtVal;
+      document.getElementById('expMode').value = 'OOP';
+      document.getElementById('expPayer').value = currentMe;
+      openTab('add', document.querySelector('[data-tab="add"]'));
+    }
+
+    /* ---------- POOL DEPOSITS WITH CONTRIBUTOR ---------- */
+    function topUpKitty() {
+      const amtStr = prompt(`Add cash to Common Pool (₹ INR):`, '10000');
+      const amt = evalMath(amtStr);
+      if (!amt || isNaN(amt) || amt <= 0) return;
+      const who = prompt(`Who contributed ₹${amt.toLocaleString()}? (Leave as "${currentMe}" or type "Equal" for everyone):`, currentMe);
+      if (who === null) return;
+      const cleaned = who.trim();
+      if (cleaned.toLowerCase() === 'equal') {
+        const each = +(amt / data.members.length).toFixed(2);
+        data.members.forEach((m, i) => {
+          data.deposits.push({ id: Date.now() + i, member: m, amount: each });
+        });
+        toast(`Added ₹${each.toLocaleString()} each to pool`);
+      } else {
+        const match = data.members.find(m => m.toLowerCase() === cleaned.toLowerCase()) || cleaned || currentMe;
+        data.deposits.push({ id: Date.now(), member: match, amount: amt });
+        toast(`Added ₹${amt.toLocaleString()} from ${match}`);
+      }
+      persist();
+    }
+
+    /* ---------- TRAVELERS & UPI IDs ---------- */
+    function addMember() {
+      const inp = document.getElementById('newMember');
+      const name = inp.value.trim();
+      if (!name) return toast('Enter a name first');
+      if (data.members.some(m => m.toLowerCase() === name.toLowerCase())) return toast('Person already in group');
+      data.members.push(name);
+      selectedSplit.push(name);
+      inp.value = '';
+      persist();
+      toast('Added ' + name);
+    }
+
+    function editUpiId(name) {
+      const current = (data.upiIds && data.upiIds[name]) || '';
+      const val = prompt(`Enter UPI ID for ${name} (e.g., name@okicici, name@ybl):`, current);
+      if (val === null) return;
+      const trimmed = val.trim();
+      if (trimmed) { data.upiIds[name] = trimmed; toast(`Saved UPI ID for ${name}`); }
+      else { delete data.upiIds[name]; toast(`Cleared UPI ID for ${name}`); }
+      persist();
+    }
+
+    function removeMember(index) {
+      if (data.members.length <= 1) return toast('Keep at least 1 traveler');
+      const name = data.members[index];
+      const hasExpenses = data.expenses.some(e =>
+        e.payer === name ||
+        (e.splitAmong && e.splitAmong.includes(name)) ||
+        (e.splitAmounts && e.splitAmounts[name] > 0)
+      );
+      if (hasExpenses && !confirm(`${name} is part of existing expenses. Remove anyway?`)) return;
+      data.members.splice(index, 1);
+      delete data.upiIds[name];
+      if (currentMe === name) currentMe = data.members[0];
+      selectedSplit = selectedSplit.filter(m => m !== name);
+      delete customValues[name];
+      if (!selectedSplit.length) selectedSplit = [...data.members];
+      persist();
+      toast('Removed ' + name);
+    }
+
+    /* ---------- 1-TAP UPI DEEP-LINK & MARK PAID ---------- */
+    function buildUpiUrl(upiId, payeeName, amount, note) {
+      const params = new URLSearchParams({
+        pa: upiId, pn: payeeName, am: Number(amount).toFixed(2), cu: 'INR', tn: note
+      });
+      return 'upi://pay?' + params.toString();
+    }
+
+    function payViaUpi(fromName, toName, amount) {
+      let upiId = (data.upiIds && data.upiIds[toName]) || '';
+      if (!upiId) {
+        const entered = prompt(`Enter ${toName}'s UPI ID (e.g., ${toName.toLowerCase()}@okaxis or @ybl):`, '');
+        if (!entered || !entered.trim()) return toast('UPI ID required');
+        upiId = entered.trim();
+        data.upiIds[toName] = upiId;
+        persist();
+      }
+      window.location.href = buildUpiUrl(upiId, toName, amount, `IndiaPool ${fromName} to ${toName}`);
+      toast(`Opening UPI app for ₹${amount.toLocaleString()} → ${upiId}`);
+    }
+
+    function markSettled(fromName, toName, amount) {
+      if (!confirm(`Mark ₹${amount.toLocaleString()} paid from ${fromName} to ${toName}?`)) return;
+      data.expenses.unshift({
+        id: Date.now(),
+        desc: `Settlement: ${fromName} → ${toName}`,
+        amount,
+        mode: 'OOP',
+        payer: fromName,
+        cat: 'Settlement',
+        splitType: 'EXACT',
+        splitAmounts: { [toName]: amount },
+        splitAmong: [toName],
+        isSettlement: true
+      });
+      persist();
+      toast('Settlement recorded');
+    }
+
+    /* ---------- URL-ENCODED STATE SHARING + SMART MERGE ---------- */
+    function encodeState(obj) {
+      const json = JSON.stringify(obj);
+      const b64 = btoa(unescape(encodeURIComponent(json)));
+      return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeState(token) {
+      let clean = String(token || '').trim();
+      const idx = clean.indexOf('sync=');
+      if (idx !== -1) clean = clean.slice(idx + 5).split('&')[0];
+      clean = clean.replace(/-/g, '+').replace(/_/g, '/');
+      while (clean.length % 4) clean += '=';
+      const json = decodeURIComponent(escape(atob(clean)));
+      const parsed = JSON.parse(json);
+      if (!parsed || !Array.isArray(parsed.members) || !Array.isArray(parsed.expenses)) throw new Error('Invalid state');
+      if (!parsed.upiIds) parsed.upiIds = {};
+      if (!Array.isArray(parsed.deposits)) parsed.deposits = [];
+      return parsed;
+    }
+
+    function buildShareUrl() {
+      const token = encodeState(data);
+      const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+      if (isHttp) {
+        const base = window.location.href.split('#')[0].split('?')[0];
+        return `${base}#sync=${token}`;
+      }
+      return `#sync=${token}`;
+    }
+
+    function copySyncLink() {
+      const shareStr = buildShareUrl();
+      const isHttp = shareStr.startsWith('http');
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(shareStr)
+          .then(() => toast(isHttp ? 'Sync link copied! Paste in WhatsApp' : 'Sync code copied! Paste in friend\'s Settle tab'))
+          .catch(() => prompt('Copy sync link/code:', shareStr));
+      } else {
+        prompt('Copy sync link/code:', shareStr);
+      }
+    }
+
+    function mergeData(incoming) {
+      if (incoming.rate && incoming.rate > 0) data.rate = incoming.rate;
+      incoming.members.forEach(m => { if (!data.members.includes(m)) data.members.push(m); });
+      Object.assign(data.upiIds, incoming.upiIds || {});
+      const depIds = new Set(data.deposits.map(d => d.id));
+      (incoming.deposits || []).forEach(d => { if (!depIds.has(d.id)) data.deposits.push(d); });
+      const expMap = new Map(data.expenses.map(e => [e.id, e]));
+      (incoming.expenses || []).forEach(e => { expMap.set(e.id, e); });
+      data.expenses = Array.from(expMap.values()).sort((a, b) => (b.id || 0) - (a.id || 0));
+    }
+
+    function importSyncFromInput() {
+      const inp = document.getElementById('syncCodeInput');
+      const raw = inp.value.trim();
+      if (!raw) return toast('Paste a sync link or code first');
+      try {
+        const parsed = decodeState(raw);
+        mergeData(parsed);
+        inp.value = '';
+        resetExpenseForm();
+        persist();
+        toast('Merged friend\'s updates!');
+      } catch (e) {
+        toast('Invalid sync link or code');
+      }
+    }
+
+    function checkUrlSyncOnLoad() {
+      const hash = window.location.hash || '';
+      const search = window.location.search || '';
+      const source = hash.includes('sync=') ? hash : (search.includes('sync=') ? search : '');
+      if (!source) return;
+      try {
+        pendingIncomingData = decodeState(source);
+        const expCount = pendingIncomingData.expenses.filter(e => !e.isSettlement).length;
+        document.getElementById('incomingSyncMeta').textContent =
+          `${pendingIncomingData.members.length} travelers • ${expCount} expenses • Rate ₹${pendingIncomingData.rate}/AED`;
+        document.getElementById('incomingSyncBanner').classList.remove('hidden');
+      } catch (e) {
+        toast('Could not read shared sync link');
+      }
+    }
+
+    function applyIncomingSync(mode) {
+      if (!pendingIncomingData) return;
+      if (mode === 'MERGE') mergeData(pendingIncomingData);
+      else data = pendingIncomingData;
+      pendingIncomingData = null;
+      document.getElementById('incomingSyncBanner').classList.add('hidden');
+      try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
+      resetExpenseForm();
+      persist();
+      toast(mode === 'MERGE' ? 'Merged shared updates!' : 'Loaded shared trip!');
+    }
+
+    function dismissIncomingSync() {
+      pendingIncomingData = null;
+      document.getElementById('incomingSyncBanner').classList.add('hidden');
+      try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
+    }
+
+    /* ---------- ADVANCED ADD / EDIT EXPENSE ---------- */
+    function toggleExpCurr() {
+      expCurr = expCurr === 'INR' ? 'AED' : 'INR';
+      document.getElementById('expCurrBtn').textContent = expCurr === 'INR' ? '₹' : 'AED';
+      updateSplitPreview();
+    }
+
+    function toggleFormPct(pct) {
+      formAdjPct = formAdjPct === pct ? 0 : pct;
+      [5, 10, 18].forEach(p => document.getElementById('fAdj' + p).classList.toggle('selected', formAdjPct === p));
+      updateSplitPreview();
+    }
+
+    function getFormFinalAmountInr() {
+      const base = evalMath(document.getElementById('expAmt').value);
+      if (isNaN(base) || base <= 0) return 0;
+      const inrBase = expCurr === 'AED' ? base * data.rate : base;
+      const flat = parseFloat(document.getElementById('expAdjFlat').value) || 0;
+      const total = inrBase * (1 + formAdjPct / 100) + flat;
+      return total > 0 ? +(total.toFixed(2)) : 0;
+    }
+
+    function syncEditUI() {
+      const isEditing = editingId !== null;
+      document.getElementById('formTitle').textContent = isEditing ? 'Edit Expense' : 'Custom Expense & Split';
+      document.getElementById('saveExpBtn').textContent = isEditing ? 'Update Expense' : 'Save Expense';
+      document.getElementById('editBanner').classList.toggle('hidden', !isEditing);
+      document.getElementById('cancelEditBtn').classList.toggle('hidden', !isEditing);
+      document.getElementById('cancelEditTopBtn').classList.toggle('hidden', !isEditing);
+    }
+
+    function resetExpenseForm() {
+      editingId = null;
+      expCurr = 'INR';
+      formAdjPct = 0;
+      document.getElementById('expCurrBtn').textContent = '₹';
+      [5, 10, 18].forEach(p => document.getElementById('fAdj' + p).classList.remove('selected'));
+      document.getElementById('expDesc').value = '';
+      document.getElementById('expAmt').value = '';
+      document.getElementById('expAdjFlat').value = '';
+      document.getElementById('expMode').value = 'POOL';
+      if (data.members.includes(currentMe)) document.getElementById('expPayer').value = currentMe;
+      document.getElementById('expCat').value = 'Food & Dining';
+      selectedSplit = [...data.members];
+      customValues = {};
+      setSplitType('EQUAL');
+      toggleSplitPicker();
+      syncEditUI();
+    }
+
+    function editExpense(id) {
+      const exp = data.expenses.find(e => e.id === id);
+      if (!exp) return;
+
+      resetExpenseForm();
+      editingId = id;
+      document.getElementById('expDesc').value = exp.desc || '';
+      document.getElementById('expAmt').value = exp.amount || '';
+      document.getElementById('expMode').value = exp.mode || 'POOL';
+
+      const payerSel = document.getElementById('expPayer');
+      if (data.members.includes(exp.payer)) payerSel.value = exp.payer;
+
+      const catSel = document.getElementById('expCat');
+      if ([...catSel.options].some(o => o.value === exp.cat)) catSel.value = exp.cat;
+
+      customValues = {};
+      if (exp.mode === 'OOP') {
+        const type = exp.splitType || (exp.splitPercents ? 'PERCENT' : (exp.splitAmounts ? 'EXACT' : 'EQUAL'));
+        if (type === 'PERCENT' && exp.splitPercents) {
+          data.members.forEach(m => { customValues[m] = exp.splitPercents[m] !== undefined ? exp.splitPercents[m] : ''; });
+        } else if (type === 'EXACT' && exp.splitAmounts) {
+          data.members.forEach(m => { customValues[m] = exp.splitAmounts[m] !== undefined ? exp.splitAmounts[m] : ''; });
+        } else {
+          selectedSplit = (Array.isArray(exp.splitAmong) && exp.splitAmong.length)
+            ? exp.splitAmong.filter(m => data.members.includes(m))
+            : [...data.members];
+        }
+        setSplitType(type, true);
+      } else {
+        selectedSplit = [...data.members];
+        setSplitType('EQUAL', true);
+      }
+
+      syncEditUI();
+      openTab('add', document.querySelector('[data-tab="add"]'));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+      resetExpenseForm();
+      openTab('pool', document.querySelector('[data-tab="pool"]'));
+      toast('Edit cancelled');
+    }
+
+    function toggleSplitPicker() {
+      const isOop = document.getElementById('expMode').value === 'OOP';
+      document.getElementById('splitPickerWrap').classList.toggle('hidden', !isOop);
+      updateSplitPreview();
+      if (isOop) renderSplitEditor();
+    }
+
+    function setSplitType(type, preserveCustom = false) {
+      splitType = type;
+      document.querySelectorAll('.seg-bar:not(.two) .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.split === type));
+      document.getElementById('splitEqualArea').classList.toggle('hidden', type !== 'EQUAL');
+      document.getElementById('splitCustomArea').classList.toggle('hidden', type === 'EQUAL');
+      if (type !== 'EQUAL') {
+        document.getElementById('customHeaderLabel').textContent = type === 'EXACT' ? 'Exact Amounts (₹)' : 'Share Percentages (%)';
+        if (!preserveCustom) autoDistributeCustom(true);
+      }
+      renderSplitEditor();
+    }
+
+    function toggleSplitMember(name) {
+      if (selectedSplit.includes(name)) selectedSplit = selectedSplit.filter(m => m !== name);
+      else selectedSplit.push(name);
+      renderSplitEditor();
+    }
+
+    function selectAllSplit(all) {
+      selectedSplit = all ? [...data.members] : [];
+      renderSplitEditor();
+    }
+
+    function autoDistributeCustom(onlyIfEmpty = false) {
+      if (onlyIfEmpty && data.members.some(m => (parseFloat(customValues[m]) || 0) > 0)) return;
+      const n = data.members.length;
+      if (!n) return;
+      if (splitType === 'PERCENT') {
+        const base = Math.floor((10000 / n)) / 100;
+        let rem = +(100 - base * n).toFixed(2);
+        data.members.forEach((m, i) => { customValues[m] = i === 0 ? +(base + rem).toFixed(2) : base; });
+      } else if (splitType === 'EXACT') {
+        const total = getFormFinalAmountInr();
+        const base = Math.floor((total * 100) / n) / 100;
+        let rem = +(total - base * n).toFixed(2);
+        data.members.forEach((m, i) => { customValues[m] = total > 0 ? (i === 0 ? +(base + rem).toFixed(2) : base) : ''; });
+      }
+      renderCustomRows();
+      updateSplitPreview();
+    }
+
+    function clearCustomInputs() {
+      data.members.forEach(m => { customValues[m] = ''; });
+      renderCustomRows();
+      updateSplitPreview();
+    }
+
+    function onCustomInput(member, val) {
+      customValues[member] = val === '' ? '' : parseFloat(val);
+      updateCustomSubLabels();
+      updateSplitPreview();
+    }
+
+    function renderSplitEditor() {
+      selectedSplit = selectedSplit.filter(m => data.members.includes(m));
+      if (splitType === 'EQUAL') {
+        document.getElementById('splitChips').innerHTML = data.members.map(m => {
+          const active = selectedSplit.includes(m);
+          return `<button type="button" class="split-chip ${active ? 'selected' : ''}" onclick="toggleSplitMember('${esc(m)}')">${active ? '✓ ' : ''}${esc(m)}</button>`;
+        }).join('');
+      } else {
+        renderCustomRows();
+      }
+      updateSplitPreview();
+    }
+
+    function renderCustomRows() {
+      const unit = splitType === 'EXACT' ? '₹' : '%';
+      const amt = getFormFinalAmountInr();
+      document.getElementById('customSplitRows').innerHTML = data.members.map((m, i) => {
+        const v = customValues[m] !== undefined && customValues[m] !== '' ? customValues[m] : '';
+        const num = parseFloat(v) || 0;
+        const subText = splitType === 'PERCENT'
+          ? (amt > 0 ? `≈ ₹${((amt * num) / 100).toFixed(0)} (${(((amt * num) / 100) / data.rate).toFixed(1)} AED)` : `${num}% share`)
+          : (num > 0 ? `≈ ${(num / data.rate).toFixed(1)} AED` : '₹0');
+        return `
+          <div class="custom-row">
+            <div class="custom-name">
+              <div>${esc(m)}</div>
+              <div class="custom-sub" id="csub-${i}">${subText}</div>
+            </div>
+            <div class="custom-input-wrap">
+              <input type="number" step="0.01" min="0" placeholder="0" value="${v}" oninput="onCustomInput('${esc(m)}', this.value)" />
+              <span class="unit-tag">${unit}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateCustomSubLabels() {
+      const amt = getFormFinalAmountInr();
+      data.members.forEach((m, i) => {
+        const el = document.getElementById('csub-' + i);
+        if (!el) return;
+        const num = parseFloat(customValues[m]) || 0;
+        el.textContent = splitType === 'PERCENT'
+          ? (amt > 0 ? `≈ ₹${((amt * num) / 100).toFixed(0)} (${(((amt * num) / 100) / data.rate).toFixed(1)} AED)` : `${num}% share`)
+          : (num > 0 ? `≈ ${(num / data.rate).toFixed(1)} AED` : '₹0');
+      });
+    }
+
+    function updateSplitPreview() {
+      const amt = getFormFinalAmountInr();
+      document.getElementById('expFinalAmtTag').textContent = `Final: ₹${amt.toLocaleString()} (${(amt / data.rate).toFixed(1)} AED)`;
+      const el = document.getElementById('splitPreview');
+
+      if (splitType === 'EQUAL') {
+        const count = selectedSplit.length;
+        if (!count) {
+          el.textContent = 'Select at least 1 person to split with';
+          el.style.color = 'var(--rose)';
+        } else if (amt > 0) {
+          const each = amt / count;
+          el.textContent = `₹${each.toFixed(0)} / person (${(each / data.rate).toFixed(1)} AED) across ${count} ${count === 1 ? 'person' : 'people'}`;
+          el.style.color = 'var(--emerald)';
+        } else {
+          el.textContent = `${count} of ${data.members.length} selected`;
+          el.style.color = 'var(--muted)';
+        }
+        return;
+      }
+
+      updateCustomSubLabels();
+      const sum = data.members.reduce((s, m) => s + (parseFloat(customValues[m]) || 0), 0);
+
+      if (splitType === 'EXACT') {
+        if (amt <= 0) {
+          el.textContent = `Allocated: ₹${sum.toFixed(2)} (enter total amount above)`;
+          el.style.color = 'var(--muted)';
+          return;
+        }
+        const diff = +(amt - sum).toFixed(2);
+        if (Math.abs(diff) <= 0.05) {
+          el.textContent = `✓ Exact match: ₹${sum.toFixed(2)} / ₹${amt.toFixed(2)}`;
+          el.style.color = 'var(--emerald)';
+        } else if (diff > 0) {
+          el.textContent = `₹${diff.toFixed(2)} remaining to assign`;
+          el.style.color = 'var(--amber)';
+        } else {
+          el.textContent = `Over by ₹${Math.abs(diff).toFixed(2)}`;
+          el.style.color = 'var(--rose)';
+        }
+      } else if (splitType === 'PERCENT') {
+        const diff = +(100 - sum).toFixed(2);
+        if (Math.abs(diff) <= 0.05) {
+          el.textContent = `✓ Total: 100% allocated`;
+          el.style.color = 'var(--emerald)';
+        } else if (diff > 0) {
+          el.textContent = `${diff.toFixed(1)}% remaining (currently ${sum.toFixed(1)}%)`;
+          el.style.color = 'var(--amber)';
+        } else {
+          el.textContent = `Over 100% by ${Math.abs(diff).toFixed(1)}%`;
+          el.style.color = 'var(--rose)';
+        }
+      }
+    }
+
+    function saveManualExpense() {
+      const desc = document.getElementById('expDesc').value.trim();
+      const amount = getFormFinalAmountInr();
+      const mode = document.getElementById('expMode').value;
+      const payer = document.getElementById('expPayer').value;
+      const cat = document.getElementById('expCat').value;
+      const flat = parseFloat(document.getElementById('expAdjFlat').value) || 0;
+      if (!desc || !amount || amount <= 0) return toast('Enter description & valid amount');
+
+      const entry = { id: editingId !== null ? editingId : Date.now(), desc, amount, mode, payer, cat };
+      const adjParts = [];
+      if (formAdjPct) adjParts.push(`+${formAdjPct}%`);
+      if (flat) adjParts.push(`${flat > 0 ? '+' : ''}₹${flat}`);
+      if (adjParts.length) entry.adjNote = adjParts.join(' ');
+
+      if (mode === 'OOP') {
+        entry.splitType = splitType;
+        if (splitType === 'EQUAL') {
+          if (!selectedSplit.length) return toast('Select at least 1 person to split with');
+          entry.splitAmong = [...selectedSplit];
+        } else if (splitType === 'EXACT') {
+          const sum = data.members.reduce((s, m) => s + (parseFloat(customValues[m]) || 0), 0);
+          if (Math.abs(amount - sum) > 0.05) return toast('Exact amounts must sum to ₹' + amount);
+          const shares = {};
+          data.members.forEach(m => { const v = parseFloat(customValues[m]) || 0; if (v > 0) shares[m] = +v.toFixed(2); });
+          entry.splitAmounts = shares;
+          entry.splitAmong = Object.keys(shares);
+        } else if (splitType === 'PERCENT') {
+          const sum = data.members.reduce((s, m) => s + (parseFloat(customValues[m]) || 0), 0);
+          if (Math.abs(100 - sum) > 0.05) return toast('Percentages must add up to 100%');
+          const shares = {}, percents = {};
+          data.members.forEach(m => {
+            const p = parseFloat(customValues[m]) || 0;
+            if (p > 0) { percents[m] = +p.toFixed(2); shares[m] = +((amount * p) / 100).toFixed(2); }
+          });
+          entry.splitPercents = percents;
+          entry.splitAmounts = shares;
+          entry.splitAmong = Object.keys(shares);
+        }
+      }
+
+      const wasEditing = editingId !== null;
+      if (wasEditing) {
+        const idx = data.expenses.findIndex(e => e.id === editingId);
+        if (idx !== -1) data.expenses[idx] = entry;
+        else data.expenses.unshift(entry);
+      } else {
+        data.expenses.unshift(entry);
+      }
+
+      resetExpenseForm();
+      persist();
+      openTab('pool', document.querySelector('[data-tab="pool"]'));
+      toast(wasEditing ? 'Expense updated' : 'Expense saved');
+    }
+
+    function deleteExpense(id) {
+      if (editingId === id) resetExpenseForm();
+      data.expenses = data.expenses.filter(e => e.id !== id);
+      persist();
+      toast('Entry removed');
+    }
+
+    /* ---------- WHATSAPP SCANNER ---------- */
+    function scanMessages() {
+      const text = document.getElementById('waInput').value || '';
+      const lines = text.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      const rx = /(?:₹|rs\.?|inr|aed|\$)\s*([0-9,]+(?:\.[0-9]{1,2})?)|([0-9,]+(?:\.[0-9]{1,2})?)\s*(?:₹|rs\.?|inr|aed|\$)/i;
+      queue = [];
+
+      lines.forEach((line, idx) => {
+        const m = line.match(rx);
+        if (!m) return;
+        let val = parseFloat((m[1] || m[2] || '').replace(/,/g, ''));
+        if (!val || val <= 0) return;
+        if (/aed/i.test(line)) val = Math.round(val * data.rate);
+        else if (/\$/i.test(line)) val = Math.round(val * 84);
+
+        let payer = currentMe;
+        const sender = line.match(/^(?:\[.*?\]\s*|\d{1,2}\/\d{1,2}\/\d{2,4},?\s*\d{1,2}:\d{2}.*?-\s*)?([A-Za-z]+):/);
+        if (sender) {
+          const hit = data.members.find(n => n.toLowerCase() === sender[1].toLowerCase());
+          if (hit) payer = hit;
+        }
+        const desc = line.replace(/^.*?:/, '').replace(rx, '').replace(/\b(paid|spent|for|debited|from|pool|kitty|rs|inr)\b|₹/gi, ' ').replace(/\s+/g, ' ').trim() || 'WhatsApp Bill';
+        const mode = /pool|kitty|cash/i.test(line) ? 'POOL' : 'OOP';
+        queue.push({ id: Date.now() + idx, desc: desc.slice(0, 44), amount: val, payer, mode, cat: 'Food & Dining', splitType: 'EQUAL', splitAmong: [...data.members] });
+      });
+
+      renderQueue();
+    }
+
+    function toggleQueueMember(qIdx, name) {
+      const item = queue[qIdx];
+      if (!item) return;
+      if (item.splitAmong.includes(name)) {
+        if (item.splitAmong.length <= 1) return toast('Keep at least 1 person');
+        item.splitAmong = item.splitAmong.filter(m => m !== name);
+      } else {
+        item.splitAmong.push(name);
+      }
+      renderQueue();
+    }
+
+    function renderQueue() {
+      const card = document.getElementById('queueCard');
+      const list = document.getElementById('queueList');
+      card.classList.remove('hidden');
+      if (!queue.length) {
+        list.innerHTML = '<div style="font-size:13px;color:var(--muted);">No amounts detected. Include ₹, Rs, INR, or AED.</div>';
+        return;
+      }
+      list.innerHTML = queue.map((q, i) => `
+        <div class="row" style="flex-direction:column;align-items:stretch;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <div>
+              <div style="font-weight:700;font-size:14px;">${esc(q.desc)}</div>
+              <div style="font-size:12px;color:var(--muted);">${esc(q.payer)} • ${q.mode === 'POOL' ? 'Common Pool' : 'Out-of-Pocket'}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:700;color:var(--emerald);">₹${q.amount.toLocaleString()}</div>
+              <button class="pill" style="margin-top:4px;" onclick="approveOne(${i})">Add</button>
+            </div>
+          </div>
+          ${q.mode === 'OOP' ? `
+            <div class="chips">
+              ${data.members.map(m => {
+                const on = q.splitAmong.includes(m);
+                return `<button type="button" class="split-chip sm ${on ? 'selected' : ''}" onclick="toggleQueueMember(${i}, '${esc(m)}')">${on ? '✓ ' : ''}${esc(m)}</button>`;
+              }).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function approveOne(i) {
+      const item = queue.splice(i, 1)[0];
+      if (item) { data.expenses.unshift(item); persist(); renderQueue(); toast('Added to ledger'); }
+    }
+
+    function approveAll() {
+      queue.forEach(item => data.expenses.unshift(item));
+      queue = [];
+      persist();
+      document.getElementById('queueCard').classList.add('hidden');
+      openTab('pool', document.querySelector('[data-tab="pool"]'));
+      toast('All bills added');
+    }
+
+    function loadTxtFile(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { document.getElementById('waInput').value = r.result; scanMessages(); };
+      r.readAsText(f);
+    }
+
+    /* ---------- BALANCES, SETTLEMENTS & POOL KITTY CALCULATIONS ---------- */
+    function computeBalancesAndCost() {
+      const net = {};
+      const personalCost = {};
+      data.members.forEach(m => { net[m] = 0; personalCost[m] = 0; });
+
+      const poolSpent = data.expenses.filter(e => e.mode === 'POOL').reduce((s, e) => s + e.amount, 0);
+      const poolShareEach = data.members.length ? poolSpent / data.members.length : 0;
+      data.members.forEach(m => { personalCost[m] += poolShareEach; });
+
+      data.expenses.filter(e => e.mode === 'OOP').forEach(e => {
+        if (net[e.payer] === undefined) return;
+        if (e.splitAmounts && typeof e.splitAmounts === 'object') {
+          let totalAssigned = 0;
+          Object.entries(e.splitAmounts).forEach(([m, amt]) => {
+            if (net[m] !== undefined && amt > 0) {
+              net[m] -= amt;
+              if (!e.isSettlement) personalCost[m] += amt;
+              totalAssigned += amt;
+            }
+          });
+          if (totalAssigned > 0) net[e.payer] += totalAssigned;
+        } else {
+          const rawParts = (Array.isArray(e.splitAmong) && e.splitAmong.length) ? e.splitAmong : data.members;
+          const participants = rawParts.filter(m => net[m] !== undefined);
+          if (!participants.length) return;
+          const share = e.amount / participants.length;
+          participants.forEach(m => {
+            net[m] -= share;
+            if (!e.isSettlement) personalCost[m] += share;
+          });
+          net[e.payer] += e.amount;
+        }
+      });
+
+      return { net, personalCost, poolSpent, poolShareEach };
+    }
+
+    function calcSettlements() {
+      const { net } = computeBalancesAndCost();
+      const debtors = [], creditors = [];
+      Object.entries(net).forEach(([name, v]) => {
+        if (v < -1) debtors.push({ name, amt: -v });
+        else if (v > 1) creditors.push({ name, amt: v });
+      });
+      const out = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const pay = Math.min(debtors[i].amt, creditors[j].amt);
+        out.push({ from: debtors[i].name, to: creditors[j].name, amount: Math.round(pay) });
+        debtors[i].amt -= pay;
+        creditors[j].amt -= pay;
+        if (debtors[i].amt < 1) i++;
+        if (creditors[j].amt < 1) j++;
+      }
+      return out;
+    }
+
+    function buildWhatsAppMessage() {
+      const pooled = data.deposits.reduce((s, d) => s + d.amount, 0);
+      const { poolSpent } = computeBalancesAndCost();
+      const total = data.expenses.filter(e => !e.isSettlement).reduce((s, e) => s + e.amount, 0);
+      const kitty = pooled - poolSpent;
+      const txns = calcSettlements();
+      const shareUrl = buildShareUrl();
+
+      const lines = [
+        '*IndiaPool Trip Summary*',
+        `• Pool Remaining: ₹${Math.round(kitty).toLocaleString()} (${(kitty / data.rate).toFixed(1)} AED)`,
+        `• Total Trip Spend: ₹${Math.round(total).toLocaleString()} (${(total / data.rate).toFixed(1)} AED)`,
+        txns.length ? '*Pending Settlements:*' : '• All splits settled!'
+      ];
+      txns.forEach(t => {
+        const upi = data.upiIds && data.upiIds[t.to] ? ` [UPI: ${data.upiIds[t.to]}]` : '';
+        lines.push(`  - ${t.from} → ${t.to}: ₹${t.amount.toLocaleString()} (${(t.amount / data.rate).toFixed(1)} AED)${upi}`);
+      });
+      if (shareUrl.startsWith('http')) {
+        lines.push('', `*Open & Add Expenses (10 sec):* ${shareUrl}`);
+      } else {
+        lines.push('', `*Sync Code (paste in IndiaPool → Settle):*`, shareUrl);
+      }
+      return lines.join('\n');
+    }
+
+    function shareToWhatsApp() {
+      const msg = buildWhatsAppMessage();
+      if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+      toast('Opening WhatsApp & copied summary');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'IndiaPool_Backup.json';
+      a.click();
+    }
+
+    function importBackup(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (parsed.members && parsed.expenses) {
+            data = parsed;
+            if (!data.upiIds) data.upiIds = {};
+            resetExpenseForm();
+            persist();
+            toast('Backup restored');
+          }
+        } catch (err) { toast('Invalid JSON file'); }
+      };
+      r.readAsText(f);
+    }
+
+    function formatSplitMeta(e) {
+      const adj = e.adjNote ? `<span style="color:var(--emerald);margin-right:6px;">(${esc(e.adjNote)})</span>` : '';
+      if (e.isSettlement) return '<div style="font-size:11px;color:var(--blue);margin-top:3px;">Recorded Settlement Transfer</div>';
+      if (e.mode !== 'OOP') return adj ? `<div style="font-size:11px;margin-top:3px;">${adj}</div>` : '';
+      if (e.splitType === 'PERCENT' && e.splitPercents) {
+        const txt = Object.entries(e.splitPercents).map(([m, p]) => `${esc(m)} ${p}%`).join(', ');
+        return `<div style="font-size:11px;color:var(--amber);margin-top:3px;">${adj}Percent: ${txt}</div>`;
+      }
+      if (e.splitType === 'EXACT' && e.splitAmounts) {
+        const txt = Object.entries(e.splitAmounts).map(([m, a]) => `${esc(m)} ₹${a.toLocaleString()}`).join(', ');
+        return `<div style="font-size:11px;color:var(--amber);margin-top:3px;">${adj}Exact: ${txt}</div>`;
+      }
+      const parts = (Array.isArray(e.splitAmong) && e.splitAmong.length) ? e.splitAmong : data.members;
+      if (parts.length === data.members.length && data.members.every(m => parts.includes(m))) {
+        return `<div style="font-size:11px;color:var(--muted);margin-top:3px;">${adj}Split equally: Everyone</div>`;
+      }
+      return `<div style="font-size:11px;color:var(--amber);margin-top:3px;">${adj}Split (${parts.length}): ${parts.map(esc).join(', ')}</div>`;
+    }
+
+    function render() {
+      if (!data.members.includes(currentMe) && data.members.length) currentMe = data.members[0];
+      document.getElementById('meDisp').textContent = currentMe;
+      document.getElementById('rateDisp').textContent = Number(data.rate).toFixed(1);
+
+      const pooled = data.deposits.reduce((s, d) => s + d.amount, 0);
+      const { net, personalCost, poolSpent, poolShareEach } = computeBalancesAndCost();
+      const total = data.expenses.filter(e => !e.isSettlement).reduce((s, e) => s + e.amount, 0);
+      const kitty = pooled - poolSpent;
+
+      document.getElementById('kittyInr').textContent = '₹' + Math.round(kitty).toLocaleString();
+      document.getElementById('kittyAed').textContent = `≈ ${(kitty / data.rate).toFixed(2)} AED (1 AED = ₹${data.rate})`;
+      document.getElementById('pooledInr').textContent = '₹' + Math.round(pooled).toLocaleString();
+      document.getElementById('spentInr').textContent = '₹' + Math.round(total).toLocaleString();
+      document.getElementById('txCount').textContent = data.expenses.length + ' items';
+      document.getElementById('memberCount').textContent = data.members.length + (data.members.length === 1 ? ' person' : ' people');
+
+      updateQuickPreview();
+
+      document.getElementById('expenseList').innerHTML = data.expenses.map(e => `
+        <div class="row">
+          <div>
+            <div style="font-weight:600;font-size:14px;">${esc(e.desc)}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px;">
+              <span class="badge ${e.isSettlement ? 'settled' : (e.mode === 'OOP' ? 'oop' : '')}">
+                ${e.isSettlement ? 'Settled' : (e.mode === 'POOL' ? 'Pool' : 'Split')}
+              </span>
+              ${esc(e.payer)} • ${esc(e.cat)}
+            </div>
+            ${formatSplitMeta(e)}
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:700;font-size:14px;">₹${Math.round(e.amount).toLocaleString()}</div>
+            <div style="font-size:11px;color:var(--muted);">${(e.amount / data.rate).toFixed(1)} AED</div>
+            <div class="row-actions">
+              ${e.isSettlement ? '' : `<button class="btn-ghost edit" onclick="editExpense(${e.id})">Edit</button>`}
+              <button class="btn-ghost" onclick="deleteExpense(${e.id})">Remove</button>
+            </div>
+          </div>
+        </div>
+      `).join('') || '<div style="font-size:13px;color:var(--muted);">No expenses logged yet.</div>';
+
+      const prevPayer = document.getElementById('expPayer').value;
+      document.getElementById('expPayer').innerHTML = data.members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+      document.getElementById('expPayer').value = data.members.includes(prevPayer) ? prevPayer : currentMe;
+
+      document.getElementById('memberList').innerHTML = data.members.map((m, idx) => {
+        const upi = (data.upiIds && data.upiIds[m]) || '';
+        return `
+          <div class="member-row">
+            <span style="font-size:13px;font-weight:600;">${esc(m)}${m === currentMe ? ' <span style="color:var(--emerald);font-size:11px;">(Me)</span>' : ''}</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button type="button" class="upi-tag ${upi ? 'set' : ''}" onclick="editUpiId('${esc(m)}')">
+                ${upi ? esc(upi) : '+ Set UPI ID'}
+              </button>
+              <button type="button" class="chip-del" aria-label="Remove ${esc(m)}" onclick="removeMember(${idx})">×</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderSplitEditor();
+
+      // Render Balances Bar Chart
+      const maxAbs = Math.max(1, ...Object.values(net).map(v => Math.abs(v)));
+      document.getElementById('balanceChart').innerHTML = data.members.map(m => {
+        const v = Math.round(net[m] || 0);
+        const cost = Math.round(personalCost[m] || 0);
+        const pct = Math.min(100, Math.round((Math.abs(v) / maxAbs) * 100));
+        const valColor = v > 1 ? 'var(--emerald)' : (v < -1 ? 'var(--rose)' : 'var(--muted)');
+        const sign = v > 1 ? '+' : '';
+        return `
+          <div class="bal-item">
+            <div class="bal-top">
+              <div>
+                <strong>${esc(m)}</strong>
+                <span style="font-size:11px;color:var(--muted);margin-left:6px;">Trip cost: ₹${cost.toLocaleString()}</span>
+              </div>
+              <div style="font-weight:700;color:${valColor};">${sign}₹${v.toLocaleString()}</div>
+            </div>
+            <div class="bal-track">
+              <div class="bal-neg-wrap">${v < -1 ? `<div class="bal-bar-neg" style="width:${pct}%"></div>` : ''}</div>
+              <div class="bal-pos-wrap">${v > 1 ? `<div class="bal-bar-pos" style="width:${pct}%"></div>` : ''}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Pool Kitty Contribution & Refund Breakdown
+      const contrib = {};
+      data.members.forEach(m => contrib[m] = 0);
+      let unattributedPool = 0;
+      data.deposits.forEach(d => {
+        if (d.member && contrib[d.member] !== undefined) contrib[d.member] += d.amount;
+        else unattributedPool += d.amount;
+      });
+      if (unattributedPool > 0 && data.members.length) {
+        const eq = unattributedPool / data.members.length;
+        data.members.forEach(m => contrib[m] += eq);
+      }
+      document.getElementById('kittyBreakdown').innerHTML = data.members.map(m => {
+        const putIn = Math.round(contrib[m] || 0);
+        const refund = Math.round(putIn - poolShareEach);
+        const color = refund >= 0 ? 'var(--emerald)' : 'var(--amber)';
+        return `
+          <div class="row" style="padding:8px 0;">
+            <div>
+              <div style="font-size:13px;font-weight:600;">${esc(m)}</div>
+              <div style="font-size:11px;color:var(--muted);">Put in ₹${putIn.toLocaleString()} • Share ₹${Math.round(poolShareEach).toLocaleString()}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:13px;font-weight:700;color:${color};">${refund >= 0 ? 'Refund ₹' + refund.toLocaleString() : 'Short ₹' + Math.abs(refund).toLocaleString()}</div>
+              <div style="font-size:11px;color:var(--muted);">${(Math.abs(refund) / data.rate).toFixed(1)} AED</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Simplified Settlements
+      const txns = calcSettlements();
+      document.getElementById('settleList').innerHTML = txns.map(t => {
+        const upi = (data.upiIds && data.upiIds[t.to]) || '';
+        return `
+          <div class="settle-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <div style="font-size:14px;"><strong>${esc(t.from)}</strong> pays <strong>${esc(t.to)}</strong></div>
+                <div style="font-size:11px;color:var(--muted);margin-top:2px;">${upi ? 'UPI: ' + esc(upi) : 'Tap Pay UPI to set receiver UPI ID'}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-weight:800;font-size:15px;color:var(--emerald);">₹${t.amount.toLocaleString()}</div>
+                <div style="font-size:11px;color:var(--muted);">${(t.amount / data.rate).toFixed(1)} AED</div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <button type="button" class="btn btn-sm btn-upi" onclick="payViaUpi('${esc(t.from)}', '${esc(t.to)}', ${t.amount})">Pay via UPI</button>
+              <button type="button" class="btn btn-sm btn-sec" onclick="markSettled('${esc(t.from)}', '${esc(t.to)}', ${t.amount})">Mark Paid</button>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div style="font-size:13px;color:var(--muted);">Everyone is settled up!</div>';
+    }
+
+    checkUrlSyncOnLoad();
+    render();
+  </script>
+</body>
+</html>
